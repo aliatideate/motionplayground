@@ -1,0 +1,6 @@
+.git/
+node_modules/
+.motion-data/
+.env
+.env.*
+posthog-session-log.jsonl

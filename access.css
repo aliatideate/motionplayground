@@ -1,0 +1,63 @@
+.chapter-lock{display:inline-flex;align-items:center;color:#d1ccdf;margin:0 6px}
+.chapter-toggle .chapter-lock svg{display:block;width:13px;height:13px;flex:none;opacity:1;margin:0;transform:none}
+.nav-collapsed .chapter-lock{display:none}
+#unlock{position:fixed;box-sizing:border-box;width:min(420px,calc(100% - 32px));max-height:calc(100dvh - 32px);overflow:auto;margin:auto;padding:32px;border:1px solid var(--line);border-radius:14px;color:var(--ink);background:white;box-shadow:0 16px 60px #211b4229}
+#unlock::backdrop{background:rgba(22,20,39,.42);backdrop-filter:blur(3px)}
+#unlock h2{margin:0 32px 8px 0}
+#unlockIntro{font-size:14px;color:var(--muted);margin:0 0 20px}
+#dismissUnlock{position:absolute;right:14px;top:14px;min-height:32px;width:32px;padding:0;font-size:21px;line-height:1}
+#unlockForm{display:grid;gap:14px}
+#unlockForm label{display:grid;gap:5px;font-size:13px;font-weight:600}
+#unlockForm input{font:inherit;font-size:16px;font-weight:400;width:100%;min-height:42px;padding:8px 11px;border:1px solid var(--line);border-radius:7px;background:white}
+#unlockError{margin:0;font-size:13px;color:#922e42}
+@media(prefers-reduced-motion:no-preference){
+ #unlock[open]{animation:unlock-enter 440ms ease-out}
+ #unlock[open]::backdrop{animation:unlock-shade 160ms ease-out}
+ @keyframes unlock-enter{
+  0%{transform:translateY(10px) scale(.97);opacity:0}
+  35%{transform:translateY(0) scale(1);opacity:1}
+  48%{transform:translateX(-4px)}
+  60%{transform:translateX(4px)}
+  72%{transform:translateX(-3px)}
+  84%{transform:translateX(2px)}
+  100%{transform:none;opacity:1}
+ }
+ @keyframes unlock-shade{from{opacity:0}to{opacity:1}}
+}
+.unlock-slide{--slide-x:0px;position:relative;height:56px;border:1px solid #eadb9c;border-radius:30px;background:#fffef8;margin-top:4px;display:grid;place-items:center;isolation:isolate;overflow:hidden}
+#unlockSlideLabel{font-size:14px;font-weight:600;padding-left:42px;pointer-events:none;transition:opacity 100ms}
+#unlockHandle{position:absolute;left:4px;top:4px;min-height:46px;width:64px;height:46px;padding:12px 21px;border-radius:24px;border:0;background:var(--yellow);color:white;transform:translateX(var(--slide-x));touch-action:none;cursor:grab;transition:transform 180ms ease-out,background-color 140ms ease-out,clip-path 140ms ease-out,margin-left 140ms ease-out}
+#unlockHandle:hover{background:#efc100}
+#unlockHandle:focus-visible{outline:3px solid #8b84d5;outline-offset:-3px}
+#unlockHandle svg{display:block;width:22px;height:22px}
+.unlock-slide.is-dragging #unlockHandle{transition:background-color 140ms ease-out,clip-path 140ms ease-out,margin-left 140ms ease-out;cursor:grabbing}
+.unlock-slide.is-busy #unlockHandle{cursor:wait;color:white}
+
+#unlockForm .visually-hidden{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(prefers-reduced-motion:reduce){#unlockHandle,#unlockSlideLabel{transition:none}}
+
+.unlock-slide::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(100deg,transparent 15%,#f8c90630 45%,#f8c90652 55%,transparent 80%);transform:translateX(-100%);pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+ #unlock[open] .unlock-slide::before{animation:unlock-direction 3s linear infinite}
+ @keyframes unlock-direction{to{transform:translateX(100%)}}
+}
+.unlock-slide.is-busy::before{animation:none!important}
+.unlock-field{position:relative;display:block}
+#unlockForm input[aria-invalid=true]{border-color:#ac4354}
+
+#unlockForm .has-error input{color:transparent;caret-color:transparent}
+.unlock-field-error{position:absolute;left:11px;right:8px;top:50%;transform:translateY(-50%);font-size:12px;line-height:16px;color:#922e42;pointer-events:none;font-weight:400}
+#unlockHandle{display:grid;place-items:center;clip-path:inset(0 round 24px)}
+#unlockHandle svg{grid-area:1/1}
+#unlockHandle .unlock-tick{opacity:0}
+.unlock-slide.is-ready #unlockHandle{margin-left:9px;background:#288362;clip-path:inset(0 9px round 24px)}
+.unlock-slide.is-ready .unlock-arrow{opacity:0}
+.unlock-slide.is-ready #unlockHandle .unlock-tick{opacity:1}
+#unlockHandle path{transition:opacity 120ms ease-out}
+#unlock.unlock-backdrop-leaving::backdrop{animation:unlock-shade-out 180ms ease-out forwards}
+@keyframes unlock-shade-out{to{opacity:0}}
+@media(prefers-reduced-motion:reduce){#unlockHandle,#unlockHandle path{transition:none}}
+
+#unlockHandle{z-index:2}
+.unlock-success-fill{position:absolute;inset:0;background:#288362;pointer-events:none;z-index:1}
+#unlock.unlock-leaving{transform-origin:center top}
