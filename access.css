@@ -4,8 +4,8 @@
 #unlock{position:fixed;box-sizing:border-box;width:min(420px,calc(100% - 32px));max-height:calc(100dvh - 32px);overflow:auto;margin:auto;padding:32px;border:1px solid var(--line);border-radius:14px;color:var(--ink);background:white;box-shadow:0 16px 60px #211b4229}
 #unlock::backdrop{background:rgba(22,20,39,.42);backdrop-filter:blur(3px)}
 #unlock h2{margin:0 32px 8px 0}
-#unlockIntro{font-size:14px;color:var(--muted);margin:0 0 8px}
-#unlockDetails{font-size:13px;line-height:1.55;color:var(--muted);margin:0 0 20px}
+#unlockIntro{font-size:14px;color:var(--muted);margin:0 0 20px}
+#unlockDetails{font-size:11px;font-style:italic;line-height:1.5;color:var(--muted);margin:12px 0 0}
 #dismissUnlock{position:absolute;right:14px;top:14px;min-height:32px;width:32px;padding:0;font-size:21px;line-height:1}
 #unlockForm{display:grid;gap:14px}
 #unlockForm label{display:grid;gap:5px;font-size:13px;font-weight:600}

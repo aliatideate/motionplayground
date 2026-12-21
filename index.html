@@ -159,7 +159,6 @@ input[type=radio]:hover,input[type=checkbox]:hover{border-color:#292142}input[ty
  <button id="dismissUnlock" type="button" aria-label="Close dialog">×</button>
  <h2 id="unlockTitle">Unlock the playground</h2>
  <p id="unlockIntro">Please enter your name and email to explore the full Motion Playground for free.</p>
- <p id="unlockDetails">We’ll use your details to provide access to the remaining lessons, including downloadable files.</p>
  <form id="unlockForm" novalidate>
   <label><span>Name <span aria-hidden="true">*</span></span><span class="unlock-field"><input name="name" type="text" autocomplete="name" maxlength="100" required autofocus aria-describedby="nameError"><span id="nameError" class="unlock-field-error" aria-live="polite" hidden></span></span></label>
   <label><span>Email address <span aria-hidden="true">*</span></span><span class="unlock-field"><input name="email" type="email" autocomplete="email" maxlength="254" required aria-describedby="emailError"><span id="emailError" class="unlock-field-error" aria-live="polite" hidden></span></span></label>
@@ -172,6 +171,7 @@ input[type=radio]:hover,input[type=checkbox]:hover{border-color:#292142}input[ty
   </div>
   <span id="unlockKeyboard" class="visually-hidden">Slide right to unlock, or press Enter or Space.</span>
  </form>
+ <p id="unlockDetails">We’ll use your details to provide access to the remaining lessons, including downloadable files.</p>
 </dialog>
 <script>
 const $=id=>document.getElementById(id), Y='#f8c906',N='#211b42',M='#686b7d',L='#d7d8e1',S='#eeeff4',W='#fff';
