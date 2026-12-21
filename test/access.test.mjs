@@ -25,7 +25,7 @@ test('public preview, unlock, named activity, private report and restart',async 
  const analyticsHost='http://127.0.0.1:'+collector.address().port;
  let proc,base;
  async function start(){
-  proc=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:'0',DATA_DIR:dir,OWNER_PASSWORD:'local-test-password',POSTHOG_PROJECT_TOKEN:'phc_test',POSTHOG_HOST:analyticsHost},stdio:['ignore','pipe','inherit']});
+  proc=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:'0',EMBED_ORIGINS:'https://ideateinnovation.com',DATA_DIR:dir,OWNER_PASSWORD:'local-test-password',POSTHOG_PROJECT_TOKEN:'phc_test',POSTHOG_HOST:analyticsHost},stdio:['ignore','pipe','inherit']});
   const [line]=await Promise.race([once(proc.stdout,'data'),once(proc,'exit').then(()=>{throw Error('Test server failed to start');})]);
   base='http://127.0.0.1:'+line.toString().match(/port (\d+)/)[1];
  }
@@ -36,6 +36,10 @@ test('public preview, unlock, named activity, private report and restart',async 
  const session='01a27ed2-f84f-7a6e-8847-b25ee80e86be';
  const post=(path,body,cookie='',headers={})=>fetch(base+path,{method:'POST',headers:{'Content-Type':'application/json',cookie,'X-POSTHOG-SESSION-ID':session,'X-POSTHOG-DISTINCT-ID':'untrusted-browser-id',...headers},body:JSON.stringify(body)});
  const page=await get('/');
+ assert.equal(page.headers.get('content-security-policy'),"frame-ancestors 'self' https://ideateinnovation.com");
+ assert.equal(page.headers.get('x-frame-options'),null);
+ const ownerFrame=await get('/owner');
+ assert.equal(ownerFrame.headers.get('x-frame-options'),'DENY');
  const visitorCookie=page.headers.get('set-cookie').split(';')[0];
  const html=await page.text();
  const config=JSON.parse(html.match(/<script id="analytics-config" type="application\/json">([\s\S]*?)<\/script>/)[1]);

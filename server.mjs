@@ -1,4 +1,5 @@
 import http from 'node:http';
+import {embeddingHeaders} from './embedding.mjs';
 import {DatabaseSync} from 'node:sqlite';
 import {createHash, randomBytes, randomUUID, timingSafeEqual} from 'node:crypto';
 import {readFileSync, mkdirSync, existsSync, writeFileSync} from 'node:fs';
@@ -8,6 +9,7 @@ import {groups, data} from './catalog.mjs';
 import {ownerReport} from './report.mjs';
 import {capture,captureError,identify,log,shutdownAnalytics,analyticsEnvironment} from './analytics.mjs';
 
+const frameHeaders=embeddingHeaders(process.env.EMBED_ORIGINS);
 const root=dirname(fileURLToPath(import.meta.url));
 const deployed=Boolean(process.env.RAILWAY_ENVIRONMENT || process.env.NODE_ENV==='production');
 const directory=process.env.DATA_DIR || process.env.RAILWAY_VOLUME_MOUNT_PATH || join(root,'.motion-data');
@@ -101,7 +103,7 @@ const server=http.createServer(async(req,res)=>{
  res.setHeader('Cache-Control','private, no-store');
  res.setHeader('X-Content-Type-Options','nosniff');
  res.setHeader('Referrer-Policy','same-origin');
- res.setHeader('X-Frame-Options','DENY');
+ for(const [name,value] of Object.entries(req.url.split('?')[0]==='/owner'?embeddingHeaders():frameHeaders))res.setHeader(name,value);
  function send(code,body='',type='text/plain; charset=utf-8'){res.writeHead(code,{'Content-Type':type});res.end(body);}
  try{
   const path=req.url.split('?')[0];

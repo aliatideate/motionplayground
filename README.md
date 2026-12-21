@@ -27,3 +27,9 @@ Anonymous Fundamentals activity joins the learner profile on unlock. Profiles us
 The official browser SDK is served locally at `/posthog.js`. It records one pageview per lesson navigation, browser sessions, and masked session replays when recording is enabled in PostHog. The same session ID is attached to backend lesson events; the application cookie remains the authority for learner identity. Registration dialogs are blocked from replay, all input values and editable responses are masked, and replay console/network payload capture is disabled. The owner report does not load the browser SDK.
 
 PostHog reports: [Learner activity](https://eu.posthog.com/project/402818/dashboard/1218257). The dashboard has separate tabs for local testing and production. Active time is an estimate for unlocked learners, not a completion measure. Enable recording in PostHog project settings before testing replay. Browser analytics follows the existing site consent behavior; no consent interface has been added.
+
+## Embedding in Framer
+
+Set `EMBED_ORIGINS` to the exact HTTPS origins of the published site and any specific Framer previews. Do not use paths, trailing slashes, or wildcard domains. Unconfigured installations deny framing; `/owner` always denies framing.
+
+For reliable lesson-unlock cookies, attach a Railway custom subdomain under the same registrable domain as the published Framer site, then embed that HTTPS URL. Add the CNAME and verification TXT records supplied by Railway. Embedding the Railway address cross-site can block the existing SameSite=Lax session cookies; allowing frames alone does not fix that. Framer preview hosts may therefore display the public lessons but should not be treated as a test of same-site unlock persistence.
