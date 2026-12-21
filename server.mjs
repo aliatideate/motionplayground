@@ -1,4 +1,5 @@
 import http from 'node:http';
+import {sessionCookie} from './cookies.mjs';
 import {createEmailVerifier} from './email-verification.mjs';
 import {embeddingHeaders} from './embedding.mjs';
 import {DatabaseSync} from 'node:sqlite';
@@ -112,12 +113,12 @@ const server=http.createServer(async(req,res)=>{
   const path=req.url.split('?')[0];
   if(req.method==='GET'){
    if(!deployed && path==='/dev/lock'){
-    res.setHeader('Set-Cookie',[cookieName+'=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0','motion_visitor=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0']);
+    res.setHeader('Set-Cookie',[sessionCookie(cookieName,'',0,false),sessionCookie('motion_visitor','',0,false)]);
     res.writeHead(303,{Location:'/#why'});res.end();return;
    }
    if(path==='/'||path==='/index.html'){
     let anonymousId=anonymousIdentity(req);
-    if(!anonymousId){const visitor=randomUUID();anonymousId='motion:visitor:'+visitor;res.setHeader('Set-Cookie','motion_visitor='+visitor+'; Path=/; HttpOnly; SameSite=Lax; Max-Age='+retention+(deployed?'; Secure':''));}
+    if(!anonymousId){const visitor=randomUUID();anonymousId='motion:visitor:'+visitor;res.setHeader('Set-Cookie',sessionCookie('motion_visitor',visitor,retention,deployed));}
     return send(200,coursePage(learner(req),anonymousId),'text/html; charset=utf-8');
    }
    if(path==='/api/analytics-config')return send(200,JSON.stringify(analyticsConfig(learner(req),anonymousIdentity(req))),'application/json');
@@ -151,7 +152,7 @@ const server=http.createServer(async(req,res)=>{
    const lesson=typeof body.lesson==='string'&&Object.hasOwn(data,body.lesson)?body.lesson:'why';
    capture(distinctId,'lessons_unlocked',{...lessonProperties(lesson),...eventContext(req,lesson)});
    log('info','Learner unlocked course',{lesson_id:lesson});
-   res.setHeader('Set-Cookie',[cookieName+'='+token+'; Path=/; HttpOnly; SameSite=Lax; Max-Age='+retention+(deployed?'; Secure':''),'motion_visitor='+randomUUID()+'; Path=/; HttpOnly; SameSite=Lax; Max-Age='+retention+(deployed?'; Secure':'')]);
+   res.setHeader('Set-Cookie',[sessionCookie(cookieName,token,retention,deployed),sessionCookie('motion_visitor',randomUUID(),retention,deployed)]);
    return send(204);
   }
   const user=learner(req);

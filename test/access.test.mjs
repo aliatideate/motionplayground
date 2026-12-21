@@ -53,6 +53,7 @@ test('public preview, unlock, named activity, private report and restart',async 
  assert.equal((await get('/catalog.mjs')).status,404);
  assert.equal((await get('/owner')).status,401);
  assert.equal((await post('/api/unlock',{name:' ',email:'none'})).status,400);
+ assert.equal((await post('/api/unlock',{name:'Blocked',email:'one@learning.org'},'',{Origin:'https://unapproved.example'})).status,403);
  const badEmail=await post('/api/unlock',{name:'Learner',email:'one@no-mail.learning.org'});
  assert.equal(badEmail.status,422);assert.equal((await badEmail.json()).field,'email');
  const result=await post('/api/unlock',{name:'Learner <one>',email:'ONE@learning.org'});

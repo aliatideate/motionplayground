@@ -119,7 +119,7 @@ unlockForm.onsubmit = async event => {
   }
   if (!response.ok) throw new Error(response.status===400?'Enter a name and a valid email address.':'Please try unlocking again.');
   const catalogResponse=await fetch('/api/catalog');
-  if(!catalogResponse.ok)throw new Error('Please try unlocking again.');
+  if(!catalogResponse.ok)throw Object.assign(new Error(catalogResponse.status===401?'Your email was accepted, but this browser could not save your access. Open the playground in a new tab to continue.':'Please try unlocking again.'),{cookieBlocked:catalogResponse.status===401});
   const lessons=await catalogResponse.json();
   await new Promise((resolve,reject)=>{
    const script=document.createElement('script');script.src='/course.js';
@@ -156,6 +156,12 @@ unlockForm.onsubmit = async event => {
   document.querySelector('.hero h1')?.focus({preventScroll:true});
  } catch(error) {
   unlockError.textContent = error instanceof TypeError?'Couldn’t connect. Please try again.':error.message;
+  if(error.cookieBlocked){
+   const link=document.createElement('a');
+   link.href=location.href;link.target='_blank';link.rel='noopener noreferrer';
+   link.textContent='Open playground ↗';link.style.display='block';
+   unlockError.append(link);
+  }
   unlockError.hidden = false;
  } finally { unlocking = false;resetUnlock(); }
 };
