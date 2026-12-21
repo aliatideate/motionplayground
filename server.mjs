@@ -1,4 +1,5 @@
 import http from 'node:http';
+import {createEmailVerifier} from './email-verification.mjs';
 import {embeddingHeaders} from './embedding.mjs';
 import {DatabaseSync} from 'node:sqlite';
 import {createHash, randomBytes, randomUUID, timingSafeEqual} from 'node:crypto';
@@ -38,6 +39,8 @@ if(!db.prepare('PRAGMA table_info(learners)').all().some(column=>column.name==='
 for(const row of db.prepare('SELECT id FROM learners WHERE analytics_id IS NULL').all()){
  db.prepare('UPDATE learners SET analytics_id=? WHERE id=?').run(randomUUID(),row.id);
 }
+if(!db.prepare('PRAGMA table_info(learners)').all().some(column=>column.name==='email_verification'))db.exec("ALTER TABLE learners ADD COLUMN email_verification TEXT NOT NULL DEFAULT 'unverified'");
+const verifyEmail=createEmailVerifier(db);
 function personIdentity(id){return 'motion:'+analyticsEnvironment+':'+db.prepare('SELECT analytics_id FROM learners WHERE id=?').get(id).analytics_id;}
 function anonymousIdentity(req){
  const cookie=(req.headers.cookie||'').split(';').map(value=>value.trim()).find(value=>value.startsWith('motion_visitor='));
@@ -138,7 +141,10 @@ const server=http.createServer(async(req,res)=>{
    const name=typeof body.name==='string'?body.name.trim():'';
    const email=typeof body.email==='string'?body.email.trim().toLowerCase():'';
    if(!name || name.length>100 || email.length>254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return send(400);
+   const verification=await verifyEmail(email);
+   if(!verification.allowed)return send(422,JSON.stringify({field:'email',message:verification.reason==='disposable'?'Please use a permanent email address.':'Please enter an email address that can receive mail.'}),'application/json');
    const token=register(name,email);
+   db.prepare('UPDATE learners SET email_verification=? WHERE email=?').run(verification.status,email);
    const person=db.prepare('SELECT * FROM learners WHERE email=?').get(email);
    const distinctId=personIdentity(person.id);
    identify(distinctId,person,anonymousIdentity(req));

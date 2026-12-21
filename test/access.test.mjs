@@ -25,7 +25,7 @@ test('public preview, unlock, named activity, private report and restart',async 
  const analyticsHost='http://127.0.0.1:'+collector.address().port;
  let proc,base;
  async function start(){
-  proc=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:'0',EMBED_ORIGINS:'https://ideateinnovation.com',DATA_DIR:dir,OWNER_PASSWORD:'local-test-password',POSTHOG_PROJECT_TOKEN:'phc_test',POSTHOG_HOST:analyticsHost},stdio:['ignore','pipe','inherit']});
+  proc=spawn(process.execPath,['--import','./test/fixtures/dns-loader.mjs','server.mjs'],{env:{...process.env,PORT:'0',EMBED_ORIGINS:'https://ideateinnovation.com',DATA_DIR:dir,OWNER_PASSWORD:'local-test-password',QUICKEMAILVERIFICATION_API_KEY:'',POSTHOG_PROJECT_TOKEN:'phc_test',POSTHOG_HOST:analyticsHost},stdio:['ignore','pipe','inherit']});
   const [line]=await Promise.race([once(proc.stdout,'data'),once(proc,'exit').then(()=>{throw Error('Test server failed to start');})]);
   base='http://127.0.0.1:'+line.toString().match(/port (\d+)/)[1];
  }
@@ -53,7 +53,9 @@ test('public preview, unlock, named activity, private report and restart',async 
  assert.equal((await get('/catalog.mjs')).status,404);
  assert.equal((await get('/owner')).status,401);
  assert.equal((await post('/api/unlock',{name:' ',email:'none'})).status,400);
- const result=await post('/api/unlock',{name:'Learner <one>',email:'ONE@example.test'});
+ const badEmail=await post('/api/unlock',{name:'Learner',email:'one@no-mail.learning.org'});
+ assert.equal(badEmail.status,422);assert.equal((await badEmail.json()).field,'email');
+ const result=await post('/api/unlock',{name:'Learner <one>',email:'ONE@learning.org'});
  assert.equal(result.status,204);
  assert.match(result.headers.get('set-cookie'),/HttpOnly/);
  const cookie=result.headers.get('set-cookie').split(';')[0];
@@ -80,7 +82,7 @@ test('public preview, unlock, named activity, private report and restart',async 
  assert.ok(eventNames.includes('resource_downloaded'));
  const time=events.filter(event=>event.event==='lesson_active_time');
  assert.equal(time.reduce((sum,event)=>sum+event.properties.active_seconds,0),7);
- assert.equal(events.find(event=>event.event==='$identify').properties.$set.email,'one@example.test');
+ assert.equal(events.find(event=>event.event==='$identify').properties.$set.email,'one@learning.org');
  assert.ok(events.filter(event=>!event.event.startsWith('$')).every(event=>!('email' in event.properties)));
  const plays=events.filter(event=>event.event==='demo_played');
  const linkedPlay=plays.find(event=>event.session_id===session);
@@ -92,7 +94,7 @@ test('public preview, unlock, named activity, private report and restart',async 
  await start();
  assert.equal((await get('/course.js',{cookie})).status,200);
  const report=await(await get('/owner',{authorization:'Basic '+Buffer.from('owner:local-test-password').toString('base64')})).text();
- assert.match(report,/Learner &lt;one&gt;/);assert.match(report,/one@example.test/);
+ assert.match(report,/Learner &lt;one&gt;/);assert.match(report,/one@learning.org/);
  assert.match(report,/Recreating a reference · 1 visit · &lt;1 min/);
  assert.match(report,/Trip card starter/);
 });

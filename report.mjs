@@ -15,7 +15,7 @@ export function ownerReport(db,data){
   return `<tr><td><details><summary>${escape(person.name)}</summary>
   ${activity.length?'<ul>'+activity.map(v=>'<li>'+escape(data[v.lesson].title)+' · '+v.visits+' visit'+(v.visits===1?'':'s')+' · '+escape(duration(v.ms))+'</li>').join('')+'</ul>':'<p>No lessons viewed yet.</p>'}
   ${downloads.map(d=>'<p>Trip card starter · '+date(d.at)+'</p>').join('')}</details></td>
-  <td>${escape(person.email)}</td><td>${date(person.created)}</td><td>${date(seen)}</td><td>${activity.length}</td>
+  <td>${escape(person.email)}<br><small>${escape(person.email_verification||"unverified")}</small></td><td>${date(person.created)}</td><td>${date(seen)}</td><td>${activity.length}</td>
   <td>${escape(duration(activity.reduce((sum,v)=>sum+v.ms,0)))}</td><td>${downloads.length}</td></tr>`;
  }).join('');
  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Learner activity · Motion Playground</title>

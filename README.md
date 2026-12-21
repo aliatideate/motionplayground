@@ -33,3 +33,9 @@ PostHog reports: [Learner activity](https://eu.posthog.com/project/402818/dashbo
 Set `EMBED_ORIGINS` to the exact HTTPS origins of the published site and any specific Framer previews. Do not use paths, trailing slashes, or wildcard domains. Unconfigured installations deny framing; `/owner` always denies framing.
 
 For reliable lesson-unlock cookies, attach a Railway custom subdomain under the same registrable domain as the published Framer site, then embed that HTTPS URL. Add the CNAME and verification TXT records supplied by Railway. Embedding the Railway address cross-site can block the existing SameSite=Lax session cookies; allowing frames alone does not fix that. Framer preview hosts may therefore display the public lessons but should not be treated as a test of same-site unlock persistence.
+
+## Email validation
+
+Set server-only `QUICKEMAILVERIFICATION_API_KEY` to enable mailbox checks during unlock. Submitted emails are shared with QuickEmailVerification; names are not. Keep the provider account on its free tier with auto-recharge disabled. The app reserves at most 100 API calls per UTC day in SQLite, across restarts and simultaneous requests. Other applications using the same provider key share the provider's credits.
+
+Format, reserved/disposable domain and DNS MX checks run first. Positive mailbox results cache for 30 days; invalid results for one day and disposable results for seven days. Unknown/catch-all results allow access but are marked unverified. Missing credentials, daily-cap exhaustion, provider errors and DNS timeouts fall back without blocking the visitor. Definitely nonexistent domains are blocked. Temporary failures cache for ten minutes. Free and role-based mailboxes remain allowed. The private owner report shows verified/unverified status; existing learners remain unverified until a new unlock checks their address. Validation does not prove ownership.

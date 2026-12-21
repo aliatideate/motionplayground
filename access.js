@@ -104,11 +104,19 @@ unlockForm.onsubmit = async event => {
  unlockSlide.classList.add('is-busy','is-ready');
  unlockSlide.setAttribute('aria-busy','true');
  paintUnlock(slideLimit());
- unlockSlideLabel.textContent = 'Unlocking…';
+ unlockSlideLabel.textContent = 'Checking email…';
  unlockSlideLabel.style.opacity = '1';
  unlockError.hidden = true;
  try {
   const response = await activityFetch('/api/unlock',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...Object.fromEntries(new FormData(unlockForm)),lesson:destination||current})});
+  if(response.status===422){
+   const result=await response.json();
+   const input=unlockForm.elements.namedItem('email');
+   const error=document.getElementById('emailError');
+   error.textContent=result.message;error.hidden=false;
+   input.setAttribute('aria-invalid','true');input.parentElement.classList.add('has-error');
+   return;
+  }
   if (!response.ok) throw new Error(response.status===400?'Enter a name and a valid email address.':'Please try unlocking again.');
   const catalogResponse=await fetch('/api/catalog');
   if(!catalogResponse.ok)throw new Error('Please try unlocking again.');
