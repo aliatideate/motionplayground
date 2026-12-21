@@ -41,7 +41,7 @@ export function createEmailVerifier(db,{key=process.env.QUICKEMAILVERIFICATION_A
    const response=await fetcher(url,{signal:AbortSignal.timeout(5000)});
    if(!response.ok)return save(email,fallback(response.status===402?'credits_exhausted':'provider_unavailable'),600000);
    const result=await response.json();
-   if(result.success!==true)return save(email,fallback('provider_unavailable'),600000);
+   if(result.success!==true && result.success!=='true')return save(email,fallback('provider_unavailable'),600000);
    const flagged=value=>value===true||value==='true';
    if(flagged(result.disposable))return save(email,rejected('disposable'),7*DAY);
    if(result.result==='invalid'&&!flagged(result.accept_all))return save(email,rejected('mailbox'),DAY);

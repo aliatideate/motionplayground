@@ -22,7 +22,7 @@ test('valid results cache, concurrent duplicates share one call, cache expires',
 });
 test('invalid/disposable blocked; uncertain, catch-all, free and role addresses handled without overblocking',async()=>{
  for(const [body,allowed,status] of [
-  [{result:'invalid'},false,'invalid'],[{result:'valid',disposable:'true'},false,'invalid'],
+  [{result:'invalid'},false,'invalid'],[{result:'invalid',success:'true'},false,'invalid'],[{result:'valid',success:'true'},true,'verified'],[{result:'valid',disposable:'true'},false,'invalid'],
   [{result:'unknown'},true,'unverified'],[{result:'valid',accept_all:true},true,'unverified'],
   [{result:'valid',role:true,free:true},true,'verified'],[{},true,'unverified']
  ]){const {db,verify}=setup({fetcher:async()=>response(body)});const result=await verify('a@learning.org');assert.equal(result.allowed,allowed);assert.equal(result.status,status);db.close();}
